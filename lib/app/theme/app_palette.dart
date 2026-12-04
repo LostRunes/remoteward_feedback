@@ -5,7 +5,10 @@ import 'package:flutter/material.dart';
 
 /// The selectable looks of the app.
 enum AppThemeVariant {
-  calmTeal('Calm Teal', 'Dark teal and sand. Quiet, clinical, easy on the eyes.'),
+  calmTeal(
+    'Calm Teal',
+    'Dark teal and sand. Quiet, clinical, easy on the eyes.',
+  ),
   boldPop('Bold Pop', 'Bright stacked cards and heavy type.'),
   ink('Ink', 'Black and white, outlined like line art.');
 
@@ -15,10 +18,10 @@ enum AppThemeVariant {
   final String description;
 
   AppPalette get palette => switch (this) {
-        AppThemeVariant.calmTeal => AppPalette.calmTeal,
-        AppThemeVariant.boldPop => AppPalette.boldPop,
-        AppThemeVariant.ink => AppPalette.ink,
-      };
+    AppThemeVariant.calmTeal => AppPalette.calmTeal,
+    AppThemeVariant.boldPop => AppPalette.boldPop,
+    AppThemeVariant.ink => AppPalette.ink,
+  };
 }
 
 /// Design tokens for one theme. Widgets read it with [AppPalette.of].
@@ -70,8 +73,8 @@ class AppPalette extends ThemeExtension<AppPalette> {
   /// Readable text colour on top of [background].
   static Color onColor(Color background) =>
       ThemeData.estimateBrightnessForColor(background) == Brightness.dark
-          ? Colors.white
-          : const Color(0xFF111111);
+      ? Colors.white
+      : const Color(0xFF111111);
 
   BorderSide get border => outlineWidth == 0
       ? BorderSide.none
@@ -155,22 +158,21 @@ class AppPalette extends ThemeExtension<AppPalette> {
     double? outlineWidth,
     double? radius,
     String? fontFamily,
-  }) =>
-      AppPalette(
-        brightness: brightness ?? this.brightness,
-        canvas: canvas ?? this.canvas,
-        card: card ?? this.card,
-        cardAlt: cardAlt ?? this.cardAlt,
-        text: text ?? this.text,
-        muted: muted ?? this.muted,
-        accent: accent ?? this.accent,
-        onAccent: onAccent ?? this.onAccent,
-        highlights: highlights ?? this.highlights,
-        outline: outline ?? this.outline,
-        outlineWidth: outlineWidth ?? this.outlineWidth,
-        radius: radius ?? this.radius,
-        fontFamily: fontFamily ?? this.fontFamily,
-      );
+  }) => AppPalette(
+    brightness: brightness ?? this.brightness,
+    canvas: canvas ?? this.canvas,
+    card: card ?? this.card,
+    cardAlt: cardAlt ?? this.cardAlt,
+    text: text ?? this.text,
+    muted: muted ?? this.muted,
+    accent: accent ?? this.accent,
+    onAccent: onAccent ?? this.onAccent,
+    highlights: highlights ?? this.highlights,
+    outline: outline ?? this.outline,
+    outlineWidth: outlineWidth ?? this.outlineWidth,
+    radius: radius ?? this.radius,
+    fontFamily: fontFamily ?? this.fontFamily,
+  );
 
   /// Lets theme switches animate smoothly.
   @override

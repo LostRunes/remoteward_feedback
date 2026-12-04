@@ -19,11 +19,13 @@ class App extends StatefulWidget {
 class _AppState extends State<App> {
   late final AuthBloc _authBloc = getIt<AuthBloc>()..add(const AuthStarted());
   late final ThemeCubit _themeCubit = getIt<ThemeCubit>();
-  late final GoRouter _router = buildRouter(_authBloc);
+  final _splashDone = ValueNotifier(false);
+  late final GoRouter _router = buildRouter(_authBloc, _splashDone);
 
   @override
   void dispose() {
     _router.dispose();
+    _splashDone.dispose();
     _authBloc.close();
     _themeCubit.close();
     super.dispose();

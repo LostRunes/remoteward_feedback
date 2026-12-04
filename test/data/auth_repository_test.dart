@@ -44,11 +44,13 @@ void main() {
 
     await expectLater(
       repo.signIn(),
-      throwsA(isA<NotDeviceOwner>().having(
-        (f) => f.message,
-        'message',
-        contains('o***@gmail.com'),
-      )),
+      throwsA(
+        isA<NotDeviceOwner>().having(
+          (f) => f.message,
+          'message',
+          contains('o***@gmail.com'),
+        ),
+      ),
     );
     verify(() => service.signOut()).called(1);
     expect(await store.getOwner(), owner);

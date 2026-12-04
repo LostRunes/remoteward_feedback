@@ -5,7 +5,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../theme/app_palette.dart';
 import '../theme/theme_cubit.dart';
 
-Future<void> showThemePicker(BuildContext context) => showModalBottomSheet<void>(
+Future<void> showThemePicker(BuildContext context) =>
+    showModalBottomSheet<void>(
       context: context,
       builder: (_) => BlocProvider.value(
         value: context.read<ThemeCubit>(),
@@ -28,23 +29,23 @@ class _ThemePickerSheet extends StatelessWidget {
           children: [
             Text(
               'Choose a look',
-              style: Theme.of(context)
-                  .textTheme
-                  .headlineSmall
-                  ?.copyWith(fontWeight: FontWeight.w800),
+              style: Theme.of(
+                context,
+              ).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
             ),
             const SizedBox(height: 16),
             for (final (i, v) in AppThemeVariant.values.indexed)
               Padding(
                 padding: const EdgeInsets.only(bottom: 12),
-                child: _ThemeTile(
-                  variant: v,
-                  selected: v == selected,
-                  onTap: () => context.read<ThemeCubit>().select(v),
-                )
-                    .animate(delay: (60 * i).ms)
-                    .fadeIn(duration: 250.ms)
-                    .slideY(begin: 0.2, curve: Curves.easeOutCubic),
+                child:
+                    _ThemeTile(
+                          variant: v,
+                          selected: v == selected,
+                          onTap: () => context.read<ThemeCubit>().select(v),
+                        )
+                        .animate(delay: (60 * i).ms)
+                        .fadeIn(duration: 250.ms)
+                        .slideY(begin: 0.2, curve: Curves.easeOutCubic),
               ),
           ],
         ),

@@ -50,14 +50,17 @@ void main() {
 
   blocTest<AuthBloc, AuthState>(
     'reports a non-owner account',
-    setUp: () => when(() => repo.signIn())
-        .thenThrow(NotDeviceOwner('o***@gmail.com')),
+    setUp: () =>
+        when(() => repo.signIn()).thenThrow(NotDeviceOwner('o***@gmail.com')),
     build: () => AuthBloc(repo),
     act: (bloc) => bloc.add(const GoogleSignInRequested()),
     expect: () => [
       const AuthLoading(),
-      isA<AuthFailure>()
-          .having((s) => s.message, 'message', contains('o***@gmail.com')),
+      isA<AuthFailure>().having(
+        (s) => s.message,
+        'message',
+        contains('o***@gmail.com'),
+      ),
     ],
   );
 

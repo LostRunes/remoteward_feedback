@@ -1,39 +1,51 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
 import '../features/auth/bloc/auth_bloc.dart';
 import '../features/auth/view/login_page.dart';
 import '../features/auth/view/splash_page.dart';
-import '../features/feedback/view/user_details_page.dart';
+import '../features/feedback/view/feedback_flow_page.dart';
 
 abstract final class Routes {
   static const splash = '/';
   static const login = '/login';
-  static const userDetails = '/feedback/user';
+  static const feedback = '/feedback';
 }
 
-/// Every route except splash and login needs the device owner's session.
-GoRouter buildRouter(AuthBloc authBloc) => GoRouter(
+/// The splash stays up until its animation has played ([splashDone]) and the
+/// session is known. After that, every route except login needs the device
+/// owner's session.
+GoRouter buildRouter(AuthBloc authBloc, ValueNotifier<bool> splashDone) =>
+    GoRouter(
       initialLocation: Routes.splash,
-      refreshListenable: _StreamListenable(authBloc.stream),
+      refreshListenable: Listenable.merge([
+        _StreamListenable(authBloc.stream),
+        splashDone,
+      ]),
       redirect: (context, state) {
         final at = state.matchedLocation;
-        return switch (authBloc.state) {
-          AuthInitial() => at == Routes.splash ? null : Routes.splash,
-          Authenticated() => at == Routes.splash || at == Routes.login
-              ? Routes.userDetails
-              : null,
-          _ => at == Routes.login ? null : Routes.login,
-        };
+        final auth = authBloc.state;
+        if (!splashDone.value || auth is AuthInitial) {
+          return at == Routes.splash ? null : Routes.splash;
+        }
+        if (auth is Authenticated) {
+          return at == Routes.feedback ? null : Routes.feedback;
+        }
+        return at == Routes.login ? null : Routes.login;
       },
       routes: [
-        GoRoute(path: Routes.splash, builder: (_, _) => const SplashPage()),
+        GoRoute(
+          path: Routes.splash,
+          builder: (_, _) =>
+              SplashPage(onFinished: () => splashDone.value = true),
+        ),
         GoRoute(path: Routes.login, builder: (_, _) => const LoginPage()),
         GoRoute(
-          path: Routes.userDetails,
-          builder: (_, _) => const UserDetailsPage(),
+          path: Routes.feedback,
+          builder: (_, _) => const FeedbackFlowPage(),
         ),
       ],
     );

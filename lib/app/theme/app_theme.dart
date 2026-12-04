@@ -6,25 +6,26 @@ import 'app_palette.dart';
 /// Builds Material [ThemeData] from an [AppPalette].
 ThemeData buildAppTheme(AppPalette p) {
   final base = ThemeData(brightness: p.brightness, useMaterial3: true);
-  final scheme = ColorScheme.fromSeed(
-    seedColor: p.accent,
-    brightness: p.brightness,
-  ).copyWith(
-    primary: p.accent,
-    onPrimary: p.onAccent,
-    secondary: p.highlights.first,
-    onSecondary: AppPalette.onColor(p.highlights.first),
-    surface: p.canvas,
-    onSurface: p.text,
-    onSurfaceVariant: p.muted,
-    surfaceContainer: p.card,
-    surfaceContainerHighest: p.cardAlt,
-    outline: p.outline,
-  );
-  final text = GoogleFonts.getTextTheme(p.fontFamily, base.textTheme).apply(
-    bodyColor: p.text,
-    displayColor: p.text,
-  );
+  final scheme =
+      ColorScheme.fromSeed(
+        seedColor: p.accent,
+        brightness: p.brightness,
+      ).copyWith(
+        primary: p.accent,
+        onPrimary: p.onAccent,
+        secondary: p.highlights.first,
+        onSecondary: AppPalette.onColor(p.highlights.first),
+        surface: p.canvas,
+        onSurface: p.text,
+        onSurfaceVariant: p.muted,
+        surfaceContainer: p.card,
+        surfaceContainerHighest: p.cardAlt,
+        outline: p.outline,
+      );
+  final text = GoogleFonts.getTextTheme(
+    p.fontFamily,
+    base.textTheme,
+  ).apply(bodyColor: p.text, displayColor: p.text);
   final shape = RoundedRectangleBorder(
     borderRadius: BorderRadius.circular(p.radius),
     side: p.border,

@@ -44,7 +44,7 @@ class _AnimatedBackdropState extends State<AnimatedBackdrop>
 
 class _BackdropPainter extends CustomPainter {
   _BackdropPainter({required this.palette, required this.animation})
-      : super(repaint: animation);
+    : super(repaint: animation);
 
   final AppPalette palette;
   final Animation<double> animation;
@@ -67,11 +67,11 @@ class _BackdropPainter extends CustomPainter {
       final color = palette.highlights[i % palette.highlights.length];
       final paint = outlined
           ? (Paint()
-            ..color = palette.cardAlt
-            ..style = PaintingStyle.fill)
+              ..color = palette.cardAlt
+              ..style = PaintingStyle.fill)
           : (Paint()
-            ..color = color.withValues(alpha: 0.28)
-            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 60));
+              ..color = color.withValues(alpha: 0.28)
+              ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 60));
       canvas.drawCircle(center, radius, paint);
     }
   }

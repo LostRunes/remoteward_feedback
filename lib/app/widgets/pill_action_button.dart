@@ -62,9 +62,9 @@ class _PillActionButtonState extends State<PillActionButton> {
                       widget.label,
                       key: ValueKey(widget.label),
                       style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                            color: p.onAccent,
-                            fontWeight: FontWeight.w700,
-                          ),
+                        color: p.onAccent,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
                 ),

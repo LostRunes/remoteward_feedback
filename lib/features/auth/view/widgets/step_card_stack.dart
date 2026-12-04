@@ -21,9 +21,11 @@ class StepCardStack extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         const cardHeight = 118.0;
-        final overlap = ((constraints.maxHeight - cardHeight) /
-                (_steps.length - 1))
-            .clamp(28.0, 76.0);
+        final overlap =
+            ((constraints.maxHeight - cardHeight) / (_steps.length - 1)).clamp(
+              28.0,
+              76.0,
+            );
         return Stack(
           clipBehavior: Clip.none,
           children: [
@@ -33,33 +35,34 @@ class StepCardStack extends StatelessWidget {
                 left: 0,
                 right: 0,
                 height: cardHeight,
-                child: _StepCard(
-                  number: number,
-                  title: title,
-                  icon: icon,
-                  color: p.highlights[i % p.highlights.length],
-                  palette: p,
-                )
-                    .animate(delay: (250 + 140 * i).ms)
-                    .fadeIn(duration: 350.ms)
-                    .slideY(
-                      begin: 0.9,
-                      duration: 600.ms,
-                      curve: Curves.easeOutBack,
-                    )
-                    .rotate(
-                      begin: i.isEven ? -0.04 : 0.04,
-                      end: i.isEven ? -0.012 : 0.012,
-                      duration: 600.ms,
-                      curve: Curves.easeOutCubic,
-                    )
-                    .animate(onPlay: (c) => c.repeat(reverse: true))
-                    .moveY(
-                      begin: 0,
-                      end: -6,
-                      duration: (1800 + 260 * i).ms,
-                      curve: Curves.easeInOut,
-                    ),
+                child:
+                    _StepCard(
+                          number: number,
+                          title: title,
+                          icon: icon,
+                          color: p.highlights[i % p.highlights.length],
+                          palette: p,
+                        )
+                        .animate(delay: (250 + 140 * i).ms)
+                        .fadeIn(duration: 350.ms)
+                        .slideY(
+                          begin: 0.9,
+                          duration: 600.ms,
+                          curve: Curves.easeOutBack,
+                        )
+                        .rotate(
+                          begin: i.isEven ? -0.04 : 0.04,
+                          end: i.isEven ? -0.012 : 0.012,
+                          duration: 600.ms,
+                          curve: Curves.easeOutCubic,
+                        )
+                        .animate(onPlay: (c) => c.repeat(reverse: true))
+                        .moveY(
+                          begin: 0,
+                          end: -6,
+                          duration: (1800 + 260 * i).ms,
+                          curve: Curves.easeInOut,
+                        ),
               ),
           ],
         );

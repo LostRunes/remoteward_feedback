@@ -40,8 +40,9 @@ class LoginPage extends StatelessWidget {
                       const SizedBox(width: 10),
                       Text(
                         'RemoteWard',
-                        style: text.titleMedium
-                            ?.copyWith(fontWeight: FontWeight.w800),
+                        style: text.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w800,
+                        ),
                       ),
                       const Spacer(),
                       IconButton.outlined(
@@ -50,20 +51,22 @@ class LoginPage extends StatelessWidget {
                         icon: const Icon(Icons.palette_outlined),
                         style: IconButton.styleFrom(
                           foregroundColor: p.text,
-                          side: BorderSide(color: p.text.withValues(alpha: 0.3)),
+                          side: BorderSide(
+                            color: p.text.withValues(alpha: 0.3),
+                          ),
                         ),
                       ),
                     ],
                   ).animate().fadeIn(duration: 400.ms),
                   const SizedBox(height: 28),
                   Text(
-                    'Every bug,\nheard.',
-                    style: text.displayMedium?.copyWith(
-                      fontWeight: FontWeight.w800,
-                      height: 1.02,
-                      letterSpacing: -1.5,
-                    ),
-                  )
+                        'Every bug,\nheard.',
+                        style: text.displayMedium?.copyWith(
+                          fontWeight: FontWeight.w800,
+                          height: 1.02,
+                          letterSpacing: -1.5,
+                        ),
+                      )
                       .animate()
                       .fadeIn(duration: 500.ms, delay: 100.ms)
                       .slideX(begin: -0.08, curve: Curves.easeOutCubic),
@@ -77,18 +80,19 @@ class LoginPage extends StatelessWidget {
                   const Expanded(child: StepCardStack()),
                   const SizedBox(height: 24),
                   BlocBuilder<AuthBloc, AuthState>(
-                    builder: (context, state) {
-                      final loading = state is AuthLoading;
-                      return PillActionButton(
-                        label:
-                            loading ? 'Signing in…' : 'Continue with Google',
-                        loading: loading,
-                        onPressed: () => context
-                            .read<AuthBloc>()
-                            .add(const GoogleSignInRequested()),
-                      );
-                    },
-                  )
+                        builder: (context, state) {
+                          final loading = state is AuthLoading;
+                          return PillActionButton(
+                            label: loading
+                                ? 'Signing in…'
+                                : 'Continue with Google',
+                            loading: loading,
+                            onPressed: () => context.read<AuthBloc>().add(
+                              const GoogleSignInRequested(),
+                            ),
+                          );
+                        },
+                      )
                       .animate()
                       .fadeIn(duration: 400.ms, delay: 900.ms)
                       .slideY(begin: 0.5, curve: Curves.easeOutCubic),
@@ -97,8 +101,11 @@ class LoginPage extends StatelessWidget {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(Icons.lock_outline_rounded,
-                            size: 14, color: p.muted),
+                        Icon(
+                          Icons.lock_outline_rounded,
+                          size: 14,
+                          color: p.muted,
+                        ),
                         const SizedBox(width: 6),
                         Text(
                           'Only the device owner can sign in',
