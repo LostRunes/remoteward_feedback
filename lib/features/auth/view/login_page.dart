@@ -1,14 +1,21 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../app/theme/app_palette.dart';
+import '../../../app/widgets/animated_backdrop.dart';
+import '../../../app/widgets/app_logo.dart';
+import '../../../app/widgets/pill_action_button.dart';
+import '../../../app/widgets/theme_picker_sheet.dart';
 import '../bloc/auth_bloc.dart';
+import 'widgets/step_card_stack.dart';
 
 class LoginPage extends StatelessWidget {
   const LoginPage({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final p = AppPalette.of(context);
     final text = Theme.of(context).textTheme;
 
     return BlocListener<AuthBloc, AuthState>(
@@ -20,57 +27,86 @@ class LoginPage extends StatelessWidget {
         }
       },
       child: Scaffold(
-        body: DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [scheme.primaryContainer, scheme.surface],
-            ),
-          ),
+        body: AnimatedBackdrop(
           child: SafeArea(
             child: Padding(
-              padding: const EdgeInsets.all(24),
+              padding: const EdgeInsets.fromLTRB(24, 12, 24, 24),
               child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Spacer(),
-                  Icon(Icons.forum_rounded, size: 88, color: scheme.primary),
+                  Row(
+                    children: [
+                      const AppLogo(size: 40),
+                      const SizedBox(width: 10),
+                      Text(
+                        'RemoteWard',
+                        style: text.titleMedium
+                            ?.copyWith(fontWeight: FontWeight.w800),
+                      ),
+                      const Spacer(),
+                      IconButton.outlined(
+                        tooltip: 'Change theme',
+                        onPressed: () => showThemePicker(context),
+                        icon: const Icon(Icons.palette_outlined),
+                        style: IconButton.styleFrom(
+                          foregroundColor: p.text,
+                          side: BorderSide(color: p.text.withValues(alpha: 0.3)),
+                        ),
+                      ),
+                    ],
+                  ).animate().fadeIn(duration: 400.ms),
+                  const SizedBox(height: 28),
+                  Text(
+                    'Every bug,\nheard.',
+                    style: text.displayMedium?.copyWith(
+                      fontWeight: FontWeight.w800,
+                      height: 1.02,
+                      letterSpacing: -1.5,
+                    ),
+                  )
+                      .animate()
+                      .fadeIn(duration: 500.ms, delay: 100.ms)
+                      .slideX(begin: -0.08, curve: Curves.easeOutCubic),
+                  const SizedBox(height: 10),
+                  Text(
+                    'Collect feedback, screenshots and videos from anyone, '
+                    'right on this phone.',
+                    style: text.bodyLarge?.copyWith(color: p.muted),
+                  ).animate().fadeIn(duration: 500.ms, delay: 200.ms),
                   const SizedBox(height: 24),
-                  Text(
-                    'RemoteWard Feedback',
-                    style: text.headlineMedium,
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    'Sign in as the device owner to start collecting feedback.',
-                    style: text.bodyLarge
-                        ?.copyWith(color: scheme.onSurfaceVariant),
-                    textAlign: TextAlign.center,
-                  ),
-                  const Spacer(),
+                  const Expanded(child: StepCardStack()),
+                  const SizedBox(height: 24),
                   BlocBuilder<AuthBloc, AuthState>(
                     builder: (context, state) {
                       final loading = state is AuthLoading;
-                      return FilledButton.icon(
-                        onPressed: loading
-                            ? null
-                            : () => context
-                                .read<AuthBloc>()
-                                .add(const GoogleSignInRequested()),
-                        icon: loading
-                            ? const SizedBox.square(
-                                dimension: 20,
-                                child:
-                                    CircularProgressIndicator(strokeWidth: 2),
-                              )
-                            : const Icon(Icons.login_rounded),
-                        label: Text(
-                          loading ? 'Signing in…' : 'Continue with Google',
-                        ),
+                      return PillActionButton(
+                        label:
+                            loading ? 'Signing in…' : 'Continue with Google',
+                        loading: loading,
+                        onPressed: () => context
+                            .read<AuthBloc>()
+                            .add(const GoogleSignInRequested()),
                       );
                     },
-                  ),
+                  )
+                      .animate()
+                      .fadeIn(duration: 400.ms, delay: 900.ms)
+                      .slideY(begin: 0.5, curve: Curves.easeOutCubic),
+                  const SizedBox(height: 12),
+                  Center(
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.lock_outline_rounded,
+                            size: 14, color: p.muted),
+                        const SizedBox(width: 6),
+                        Text(
+                          'Only the device owner can sign in',
+                          style: text.bodySmall?.copyWith(color: p.muted),
+                        ),
+                      ],
+                    ),
+                  ).animate().fadeIn(delay: 1100.ms),
                 ],
               ),
             ),

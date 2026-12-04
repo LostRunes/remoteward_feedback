@@ -5,7 +5,9 @@ import 'package:go_router/go_router.dart';
 import '../core/di/injection.dart';
 import '../features/auth/bloc/auth_bloc.dart';
 import 'router.dart';
-import 'theme.dart';
+import 'theme/app_palette.dart';
+import 'theme/app_theme.dart';
+import 'theme/theme_cubit.dart';
 
 class App extends StatefulWidget {
   const App({super.key});
@@ -16,25 +18,33 @@ class App extends StatefulWidget {
 
 class _AppState extends State<App> {
   late final AuthBloc _authBloc = getIt<AuthBloc>()..add(const AuthStarted());
+  late final ThemeCubit _themeCubit = getIt<ThemeCubit>();
   late final GoRouter _router = buildRouter(_authBloc);
 
   @override
   void dispose() {
     _router.dispose();
     _authBloc.close();
+    _themeCubit.close();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider.value(
-      value: _authBloc,
-      child: MaterialApp.router(
-        title: 'RemoteWard Feedback',
-        debugShowCheckedModeBanner: false,
-        theme: AppTheme.light(),
-        darkTheme: AppTheme.dark(),
-        routerConfig: _router,
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider.value(value: _authBloc),
+        BlocProvider.value(value: _themeCubit),
+      ],
+      child: BlocBuilder<ThemeCubit, AppThemeVariant>(
+        builder: (context, variant) => MaterialApp.router(
+          title: 'RemoteWard Feedback',
+          debugShowCheckedModeBanner: false,
+          theme: buildAppTheme(variant.palette),
+          themeAnimationDuration: const Duration(milliseconds: 450),
+          themeAnimationCurve: Curves.easeInOut,
+          routerConfig: _router,
+        ),
       ),
     );
   }
