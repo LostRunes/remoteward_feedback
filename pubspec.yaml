@@ -1,0 +1,29 @@
+﻿name: remoteward_feedback
+description: "Collects bug reports on a device owner's phone and exports them to CSV."
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ^3.10.7
+
+dependencies:
+  flutter:
+    sdk: flutter
+  firebase_core: ^5.1.0
+  firebase_auth: ^7.0.1
+  google_sign_in: ^7.2.0
+  flutter_bloc: ^9.1.2
+  equatable: ^3.0.0
+  get_it: ^9.3.0
+  go_router: ^17.5.0
+  logger: ^2.8.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  bloc_test: ^10.0.1
+  mocktail: ^1.0.5
+
+flutter:
+  uses-material-design: true
