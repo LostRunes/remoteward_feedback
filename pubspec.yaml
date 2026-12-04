@@ -43,8 +43,19 @@ dev_dependencies:
   bloc_test: ^10.0.1
   mocktail: ^1.0.5
   sqflite_common_ffi: ^2.4.0+3
+  flutter_launcher_icons: ^0.14.4
 
 flutter:
   uses-material-design: true
   assets:
     - assets/lottie/
+    - assets/branding/logo.jpg
+
+# `dart run flutter_launcher_icons` regenerates the app icons from the logo.
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: assets/branding/logo.jpg
+  remove_alpha_ios: true
+  adaptive_icon_background: "#F4F8FB"
+  adaptive_icon_foreground: assets/branding/logo.jpg

@@ -2,9 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
 import '../../../app/theme/app_palette.dart';
+import '../../../app/widgets/app_logo.dart';
 
 /// Animated landing screen: four coloured cards fly in from the corners and
-/// fan out, the logo bubble pops in with typing dots, then the name and
+/// fan out, the logo pops in with a shine, then the name and
 /// tagline rise in. Calls [onFinished] when the animation is done.
 class SplashPage extends StatefulWidget {
   const SplashPage({super.key, required this.onFinished});
@@ -82,14 +83,17 @@ class _SplashPageState extends State<SplashPage> {
                           curve: Curves.easeOutCubic,
                         )
                         .fadeIn(duration: 200.ms),
-                  const _LogoBubble()
+                  const AppLogo(size: 112, shadow: true)
                       .animate(delay: 650.ms)
                       .scaleXY(
                         begin: 0,
                         end: 1,
                         duration: 650.ms,
                         curve: Curves.elasticOut,
-                      ),
+                      )
+                      .rotate(begin: -0.08, end: 0, duration: 650.ms)
+                      .then(delay: 150.ms)
+                      .shimmer(duration: 900.ms, color: Colors.white54),
                 ],
               ),
             ),
@@ -151,54 +155,4 @@ class _SplashCard extends StatelessWidget {
       ],
     ),
   );
-}
-
-/// Speech bubble with three bouncing "typing" dots.
-class _LogoBubble extends StatelessWidget {
-  const _LogoBubble();
-
-  @override
-  Widget build(BuildContext context) {
-    final p = AppPalette.of(context);
-    return Container(
-      width: 104,
-      height: 104,
-      decoration: BoxDecoration(
-        color: p.accent,
-        borderRadius: BorderRadius.circular(34),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.2),
-            blurRadius: 24,
-            offset: const Offset(0, 10),
-          ),
-        ],
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          for (var i = 0; i < 3; i++)
-            Container(
-                  width: 13,
-                  height: 13,
-                  margin: const EdgeInsets.symmetric(horizontal: 4),
-                  decoration: BoxDecoration(
-                    color: p.onAccent,
-                    shape: BoxShape.circle,
-                  ),
-                )
-                .animate(
-                  delay: (1000 + 140 * i).ms,
-                  onPlay: (c) => c.repeat(reverse: true),
-                )
-                .moveY(
-                  begin: 4,
-                  end: -6,
-                  duration: 380.ms,
-                  curve: Curves.easeInOut,
-                ),
-        ],
-      ),
-    );
-  }
 }
