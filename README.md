@@ -2,6 +2,8 @@
 
 A Flutter app for collecting bug reports on a device owner's phone. The owner signs in with Google, hands the phone to users who fill in their details, describe the issue and attach screenshots or videos, and later exports every entry to CSV after a fingerprint or PIN check.
 
+Design choices, challenges and planned improvements are in [DESIGN.md](DESIGN.md).
+
 ## Screens
 
 1. **Splash**: animated landing screen while the session is restored.
