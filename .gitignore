@@ -47,3 +47,4 @@ app.*.map.json
 # Private assignment notes (kept local, not part of the submission)
 /ASSIGNMENT_NOTES.md
 /IMPLEMENTATION_PLAN.md
+/VIDEO_SCRIPT.md
