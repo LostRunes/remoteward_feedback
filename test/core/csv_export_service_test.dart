@@ -22,7 +22,7 @@ void main() {
     userName: name,
     userEmail: 'priya@example.com',
     userPhone: '9876543210',
-    category: 'Crash',
+    tags: const ['Crash'],
     title: title,
     description: description,
     device: const DeviceDetails(

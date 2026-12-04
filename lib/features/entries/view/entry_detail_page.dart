@@ -12,7 +12,8 @@ import '../../../data/models/feedback_models.dart';
 import '../../feedback/view/widgets/media_preview_dialog.dart';
 import '../../feedback/view/widgets/media_tile.dart';
 import '../bloc/entry_media_cubit.dart';
-import 'widgets/entry_card.dart' show categoryColor;
+import '../../tags/cubit/tags_cubit.dart';
+import '../../tags/view/tag_chip.dart';
 
 /// Everything about one entry: who reported it, what happened, attachments
 /// and the device it was collected on.
@@ -25,7 +26,10 @@ class EntryDetailPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = AppPalette.of(context);
     final text = Theme.of(context).textTheme;
-    final color = categoryColor(p, entry.category);
+    final color = tagColorOf(
+      context.watch<TagsCubit>().state,
+      entry.tags.isEmpty ? '' : entry.tags.first,
+    );
     final fg = AppPalette.onColor(color);
 
     final sections = <Widget>[
@@ -42,7 +46,7 @@ class EntryDetailPage extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              entry.category.toUpperCase(),
+              entry.tags.join('  ·  ').toUpperCase(),
               style: TextStyle(
                 color: fg.withValues(alpha: 0.75),
                 fontWeight: FontWeight.w700,

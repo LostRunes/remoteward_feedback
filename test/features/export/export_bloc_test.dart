@@ -4,11 +4,9 @@ import 'package:mocktail/mocktail.dart';
 import 'package:remoteward_feedback/core/error/failures.dart';
 import 'package:remoteward_feedback/core/services/biometric_service.dart';
 import 'package:remoteward_feedback/data/models/device_owner.dart';
+import 'package:remoteward_feedback/data/models/entry_filter.dart';
 import 'package:remoteward_feedback/data/repositories/export_repository.dart';
-import 'package:remoteward_feedback/data/repositories/feedback_repository.dart';
 import 'package:remoteward_feedback/features/export/bloc/export_bloc.dart';
-
-class _MockFeedback extends Mock implements FeedbackRepository {}
 
 class _MockExport extends Mock implements ExportRepository {}
 
@@ -22,47 +20,57 @@ void main() {
     localPath: '/data/exports/feedback_export.csv',
   );
 
-  late _MockFeedback feedback;
   late _MockExport export;
   late _MockBiometric biometric;
 
-  setUpAll(() => registerFallbackValue(owner));
+  setUpAll(() {
+    registerFallbackValue(owner);
+    registerFallbackValue(const EntryFilter());
+  });
 
   setUp(() {
-    feedback = _MockFeedback();
     export = _MockExport();
     biometric = _MockBiometric();
   });
 
-  ExportBloc build() => ExportBloc(feedback, export, biometric);
+  ExportBloc build() => ExportBloc(export, biometric);
 
-  blocTest<ExportBloc, ExportState>(
-    'loads the entry count',
-    setUp: () {
-      when(() => feedback.count()).thenAnswer((_) async => 3);
-    },
-    build: build,
-    act: (b) => b.add(const ExportOverviewRequested()),
-    expect: () => [const ExportState(entryCount: 3)],
-  );
+  void exportReturns(Future<ExportResult> Function() answer) => when(
+    () => export.export(owner, filter: any(named: 'filter')),
+  ).thenAnswer((_) => answer());
 
   blocTest<ExportBloc, ExportState>(
     'checks biometrics, then exports',
     setUp: () {
       when(() => biometric.confirmOwner(any())).thenAnswer((_) async {});
-      when(() => export.exportAll(owner)).thenAnswer((_) async => result);
+      exportReturns(() async => result);
     },
     build: build,
     act: (b) => b.add(const ExportRequested(owner)),
     expect: () => [
       const ExportState(status: ExportStatus.authenticating),
       const ExportState(status: ExportStatus.exporting),
-      const ExportState(
-        status: ExportStatus.success,
-        result: result,
-        entryCount: 3,
-      ),
+      const ExportState(status: ExportStatus.success, result: result),
     ],
+  );
+
+  blocTest<ExportBloc, ExportState>(
+    'passes the filter on, so only those entries are exported',
+    setUp: () => exportReturns(() async => result),
+    build: build,
+    act: (b) => b.add(
+      ExportRequested(
+        owner,
+        alreadyVerified: true,
+        filter: EntryFilter(from: DateTime(2026, 12, 1), tags: const {'Crash'}),
+      ),
+    ),
+    verify: (_) => verify(
+      () => export.export(
+        owner,
+        filter: EntryFilter(from: DateTime(2026, 12, 1), tags: const {'Crash'}),
+      ),
+    ).called(1),
   );
 
   blocTest<ExportBloc, ExportState>(
@@ -79,16 +87,18 @@ void main() {
         message: 'Verification cancelled.',
       ),
     ],
-    verify: (_) => verifyNever(() => export.exportAll(any())),
+    verify: (_) =>
+        verifyNever(() => export.export(any(), filter: any(named: 'filter'))),
   );
 
   blocTest<ExportBloc, ExportState>(
     'reports a storage failure',
     setUp: () {
       when(() => biometric.confirmOwner(any())).thenAnswer((_) async {});
-      when(
-        () => export.exportAll(owner),
-      ).thenThrow(const StorageFailure('There is no feedback to export yet.'));
+      exportReturns(
+        () async =>
+            throw const StorageFailure('There is no feedback to export yet.'),
+      );
     },
     build: build,
     act: (b) => b.add(const ExportRequested(owner)),
@@ -104,17 +114,12 @@ void main() {
 
   blocTest<ExportBloc, ExportState>(
     'skips the fingerprint prompt when already verified',
-    setUp: () =>
-        when(() => export.exportAll(owner)).thenAnswer((_) async => result),
+    setUp: () => exportReturns(() async => result),
     build: build,
     act: (b) => b.add(const ExportRequested(owner, alreadyVerified: true)),
     expect: () => [
       const ExportState(status: ExportStatus.exporting),
-      const ExportState(
-        status: ExportStatus.success,
-        result: result,
-        entryCount: 3,
-      ),
+      const ExportState(status: ExportStatus.success, result: result),
     ],
     verify: (_) => verifyNever(() => biometric.confirmOwner(any())),
   );

@@ -10,7 +10,14 @@ class LockedView extends StatelessWidget {
     super.key,
     required this.unlocking,
     required this.onUnlock,
+    this.title = 'Entries are private',
+    this.description =
+        'They hold other people’s names, emails and phone numbers. '
+        'Confirm it’s you to see them.',
   });
+
+  final String title;
+  final String description;
 
   final bool unlocking;
   final VoidCallback onUnlock;
@@ -20,7 +27,7 @@ class LockedView extends StatelessWidget {
     final p = AppPalette.of(context);
     final text = Theme.of(context).textTheme;
     return Scaffold(
-      appBar: AppBar(),
+      appBar: AppBar(automaticallyImplyLeading: false),
       body: Padding(
         padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
         child: Column(
@@ -63,19 +70,18 @@ class LockedView extends StatelessWidget {
             ),
             const SizedBox(height: 28),
             Text(
-              'Entries are private',
+              title,
               style: text.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
             ).animate().fadeIn(delay: 150.ms),
             const SizedBox(height: 8),
             Text(
-              'They hold other people’s names, emails and phone numbers. '
-              'Confirm it’s you to see them.',
+              description,
               textAlign: TextAlign.center,
               style: text.bodyLarge?.copyWith(color: p.muted),
             ).animate().fadeIn(delay: 250.ms),
             const Spacer(),
             PillActionButton(
-              label: unlocking ? 'Waiting for you…' : 'Unlock entries',
+              label: unlocking ? 'Waiting for you…' : 'Unlock',
               icon: Icons.lock_open_rounded,
               loading: unlocking,
               onPressed: onUnlock,

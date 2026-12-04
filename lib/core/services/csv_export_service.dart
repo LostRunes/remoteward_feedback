@@ -18,10 +18,7 @@ class CsvExportService {
 
   /// UTF-8 BOM so Excel opens accents and ₹ correctly; CRLF line endings.
   String build(DeviceOwner owner, List<FeedbackEntry> entries) {
-    final ownerCell = [
-      if (owner.displayName?.isNotEmpty ?? false) owner.displayName!,
-      owner.email,
-    ].join('\n');
+    final ownerCell = [?owner.name, owner.email].join('\n');
 
     final rows = <List<String>>[
       headers,
@@ -29,7 +26,7 @@ class CsvExportService {
         [
           ownerCell,
           'Name: ${e.userName}\nEmail: ${e.userEmail}\nPhone: ${e.userPhone}',
-          '[${e.category}] ${e.title}',
+          e.tags.isEmpty ? e.title : '[${e.tags.join(', ')}] ${e.title}',
           '${e.device.model}\n${e.device.osVersion}\nApp ${e.device.appVersion}',
           [
             e.description,

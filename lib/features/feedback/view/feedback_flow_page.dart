@@ -37,7 +37,7 @@ class _FeedbackFlowView extends StatelessWidget {
     ),
     FlowStep.bugDescription: (
       'What went wrong?',
-      'Pick a category and describe the issue.',
+      'Tag it and describe the issue.',
     ),
     FlowStep.media: ('Show us', 'Add screenshots, photos or a short video.'),
   };
@@ -94,7 +94,7 @@ class _FeedbackFlowView extends StatelessWidget {
                       message: 'Owner menu',
                       child: InkWell(
                         customBorder: const CircleBorder(),
-                        onTap: () => showOwnerSheet(context, owner),
+                        onTap: () => showOwnerSheet(context),
                         child: OwnerAvatar(owner: owner, radius: 19),
                       ),
                     ),

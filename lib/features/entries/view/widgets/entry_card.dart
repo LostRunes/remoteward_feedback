@@ -1,18 +1,14 @@
 import 'package:animations/animations.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../app/theme/app_palette.dart';
 import '../../../../data/models/feedback_models.dart';
-import '../../../feedback/bloc/feedback_flow_bloc.dart' show feedbackCategories;
+import '../../../tags/cubit/tags_cubit.dart';
+import '../../../tags/view/tag_chip.dart';
 import '../entry_detail_page.dart';
 import 'highlighted_text.dart';
-
-/// Colour for a category, from the theme's highlight colours.
-Color categoryColor(AppPalette p, String category) {
-  final i = feedbackCategories.indexOf(category);
-  return p.highlights[(i < 0 ? 0 : i) % p.highlights.length];
-}
 
 /// One entry in the list. Opens the detail page with a container transform.
 class EntryCard extends StatelessWidget {
@@ -72,7 +68,8 @@ class _CardBody extends StatelessWidget {
     final p = AppPalette.of(context);
     final fg = AppPalette.onColor(p.card);
     final muted = fg.withValues(alpha: 0.65);
-    final chipColor = categoryColor(p, entry.category);
+    final tags = context.watch<TagsCubit>().state;
+    final stripe = tagColorOf(tags, entry.tags.isEmpty ? '' : entry.tags.first);
     final mark = p.accent.withValues(alpha: 0.28);
     final time = DateFormat(
       showDate ? 'd MMM, HH:mm' : 'HH:mm',
@@ -84,7 +81,7 @@ class _CardBody extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Container(width: 6, color: chipColor),
+          Container(width: 6, color: stripe),
           Expanded(
             child: Padding(
               padding: const EdgeInsets.fromLTRB(14, 14, 16, 14),
@@ -93,29 +90,25 @@ class _CardBody extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 3,
-                        ),
-                        decoration: ShapeDecoration(
-                          color: chipColor,
-                          shape: StadiumBorder(
-                            side: p.outlineWidth > 0
-                                ? BorderSide(color: p.outline)
-                                : BorderSide.none,
-                          ),
-                        ),
-                        child: Text(
-                          entry.category,
-                          style: TextStyle(
-                            color: AppPalette.onColor(chipColor),
-                            fontSize: 11,
-                            fontWeight: FontWeight.w700,
-                          ),
+                      Expanded(
+                        child: Wrap(
+                          spacing: 4,
+                          runSpacing: 4,
+                          children: [
+                            for (final t in entry.tags.take(3))
+                              TagLabel(name: t, color: tagColorOf(tags, t)),
+                            if (entry.tags.length > 3)
+                              Text(
+                                '+${entry.tags.length - 3}',
+                                style: TextStyle(
+                                  color: muted,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                          ],
                         ),
                       ),
-                      const Spacer(),
+                      const SizedBox(width: 8),
                       if (images > 0) ...[
                         Icon(Icons.image_outlined, size: 16, color: muted),
                         Text(' $images  ', style: TextStyle(color: muted)),

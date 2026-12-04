@@ -29,7 +29,7 @@ void main() {
     name: 'Priya',
     email: 'p@example.com',
     phone: '9876543210',
-    category: 'Crash',
+    tags: ['Crash'],
     title: 'Crash on save',
     description: 'It crashes on save.',
   );
@@ -127,7 +127,7 @@ void main() {
             userName: 'Priya',
             userEmail: 'p@example.com',
             userPhone: '9876543210',
-            category: 'Crash',
+            tags: const ['Crash'],
             title: 'Crash on save',
             description: 'It crashes on save.',
             device: const DeviceDetails(

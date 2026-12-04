@@ -24,17 +24,17 @@ final class UserDetailsSubmitted extends FeedbackFlowEvent {
 
 final class BugDescriptionSubmitted extends FeedbackFlowEvent {
   const BugDescriptionSubmitted({
-    required this.category,
+    required this.tags,
     required this.title,
     required this.description,
   });
 
-  final String category;
+  final List<String> tags;
   final String title;
   final String description;
 
   @override
-  List<Object?> get props => [category, title, description];
+  List<Object?> get props => [tags, title, description];
 }
 
 final class StepBackRequested extends FeedbackFlowEvent {

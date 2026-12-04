@@ -70,7 +70,7 @@ class FeedbackEntry extends Equatable {
     required this.userName,
     required this.userEmail,
     required this.userPhone,
-    required this.category,
+    required this.tags,
     required this.title,
     required this.description,
     required this.device,
@@ -83,12 +83,18 @@ class FeedbackEntry extends Equatable {
   final String userName;
   final String userEmail;
   final String userPhone;
-  final String category;
+
+  /// Tag names, in the order they were picked. Tags deleted later in
+  /// Settings stay on the entries that used them.
+  final List<String> tags;
   final String title;
   final String description;
   final DeviceDetails device;
   final DateTime createdAt;
   final List<MediaAttachment> media;
+
+  /// `Crash, UI glitch`
+  String get tagLabel => tags.join(', ');
 
   FeedbackEntry withId(int id) => FeedbackEntry(
     id: id,
@@ -96,7 +102,7 @@ class FeedbackEntry extends Equatable {
     userName: userName,
     userEmail: userEmail,
     userPhone: userPhone,
-    category: category,
+    tags: tags,
     title: title,
     description: description,
     device: device,
@@ -111,7 +117,7 @@ class FeedbackEntry extends Equatable {
     userName,
     userEmail,
     userPhone,
-    category,
+    tags,
     title,
     description,
     device,

@@ -19,3 +19,13 @@ final class GoogleSignInRequested extends AuthEvent {
 final class SignOutRequested extends AuthEvent {
   const SignOutRequested();
 }
+
+/// The owner set a new display name in the app (empty clears it).
+final class OwnerRenamed extends AuthEvent {
+  const OwnerRenamed(this.nickname);
+
+  final String nickname;
+
+  @override
+  List<Object?> get props => [nickname];
+}

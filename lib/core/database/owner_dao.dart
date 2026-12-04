@@ -21,6 +21,7 @@ class OwnerDao implements OwnerStore {
       email: r['email']! as String,
       displayName: r['display_name'] as String?,
       photoUrl: r['photo_url'] as String?,
+      nickname: r['nickname'] as String?,
     );
   }
 
@@ -45,6 +46,14 @@ class OwnerDao implements OwnerStore {
       });
     }
   }
+
+  @override
+  Future<void> setNickname(String uid, String? nickname) => _db.update(
+    'owner',
+    {'nickname': nickname},
+    where: 'firebase_uid = ?',
+    whereArgs: [uid],
+  );
 
   /// Removes the owner. Fails while entries still reference it.
   @override

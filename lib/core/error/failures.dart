@@ -36,3 +36,8 @@ class NotDeviceOwner extends Failure {
         'Sign in with that account.',
       );
 }
+
+/// A tag name is empty, too long or already used.
+class TagFailure extends Failure {
+  const TagFailure(super.message);
+}

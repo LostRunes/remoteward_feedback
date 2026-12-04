@@ -4,15 +4,6 @@ enum FlowStep { userDetails, bugDescription, media, thankYou }
 
 enum SubmitStatus { idle, saving }
 
-const feedbackCategories = [
-  'Crash',
-  'UI glitch',
-  'Slow / laggy',
-  'Wrong data',
-  'Feature request',
-  'Other',
-];
-
 class FeedbackFlowState extends Equatable {
   const FeedbackFlowState({
     this.step = FlowStep.userDetails,
@@ -20,7 +11,7 @@ class FeedbackFlowState extends Equatable {
     this.name = '',
     this.email = '',
     this.phone = '',
-    this.category = '',
+    this.tags = const [],
     this.title = '',
     this.description = '',
     this.media = const [],
@@ -36,7 +27,7 @@ class FeedbackFlowState extends Equatable {
   final String name;
   final String email;
   final String phone;
-  final String category;
+  final List<String> tags;
   final String title;
   final String description;
   final List<PickedMedia> media;
@@ -53,7 +44,7 @@ class FeedbackFlowState extends Equatable {
     String? name,
     String? email,
     String? phone,
-    String? category,
+    List<String>? tags,
     String? title,
     String? description,
     List<PickedMedia>? media,
@@ -64,7 +55,7 @@ class FeedbackFlowState extends Equatable {
     name: name ?? this.name,
     email: email ?? this.email,
     phone: phone ?? this.phone,
-    category: category ?? this.category,
+    tags: tags ?? this.tags,
     title: title ?? this.title,
     description: description ?? this.description,
     media: media ?? this.media,
@@ -79,7 +70,7 @@ class FeedbackFlowState extends Equatable {
     name: name,
     email: email,
     phone: phone,
-    category: category,
+    tags: tags,
     title: title,
     description: description,
     media: media,
@@ -95,7 +86,7 @@ class FeedbackFlowState extends Equatable {
     name,
     email,
     phone,
-    category,
+    tags,
     title,
     description,
     media,

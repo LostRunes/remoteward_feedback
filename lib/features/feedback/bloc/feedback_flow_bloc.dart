@@ -48,7 +48,7 @@ class FeedbackFlowBloc extends Bloc<FeedbackFlowEvent, FeedbackFlowState> {
   ) {
     emit(
       state.copyWith(
-        category: e.category,
+        tags: e.tags,
         title: e.title.trim(),
         description: e.description.trim(),
         step: FlowStep.media,
@@ -122,7 +122,7 @@ class FeedbackFlowBloc extends Bloc<FeedbackFlowEvent, FeedbackFlowState> {
           userName: state.name,
           userEmail: state.email,
           userPhone: state.phone,
-          category: state.category,
+          tags: state.tags,
           title: state.title,
           description: state.description,
           media: state.media,

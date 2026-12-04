@@ -14,6 +14,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     on<AuthStarted>(_onStarted);
     on<GoogleSignInRequested>(_onSignIn);
     on<SignOutRequested>(_onSignOut);
+    on<OwnerRenamed>(_onRenamed);
   }
 
   final AuthRepository _repository;
@@ -37,6 +38,18 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         await _repository.signOut();
         return const Unauthenticated();
       });
+
+  Future<void> _onRenamed(OwnerRenamed event, Emitter<AuthState> emit) async {
+    final current = state;
+    if (current is! Authenticated) return;
+    try {
+      emit(
+        Authenticated(await _repository.rename(current.owner, event.nickname)),
+      );
+    } catch (e, st) {
+      log.e('Renaming the owner failed', error: e, stackTrace: st);
+    }
+  }
 
   Future<void> _run(
     Emitter<AuthState> emit,

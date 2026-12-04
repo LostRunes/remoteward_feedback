@@ -11,20 +11,29 @@ import '../../data/repositories/auth_repository.dart';
 import '../../data/repositories/export_repository.dart';
 import '../../data/repositories/feedback_repository.dart';
 import '../../data/repositories/owner_store.dart';
+import '../../data/repositories/tag_repository.dart';
 import '../../features/auth/bloc/auth_bloc.dart';
 import '../../features/entries/bloc/entries_bloc.dart';
 import '../../features/entries/bloc/entry_media_cubit.dart';
 import '../../features/export/bloc/export_bloc.dart';
+import '../../features/export/bloc/export_history_cubit.dart';
+import '../../features/export/bloc/stats_cubit.dart';
 import '../../features/feedback/bloc/feedback_flow_bloc.dart';
+import '../../features/lock/owner_lock_cubit.dart';
+import '../../features/settings/cubit/settings_cubit.dart';
+import '../../features/tags/cubit/tags_cubit.dart';
 import '../database/app_database.dart';
+import '../database/export_log_dao.dart';
 import '../database/feedback_dao.dart';
 import '../database/owner_dao.dart';
+import '../database/tag_dao.dart';
 import '../services/auth_service.dart';
 import '../services/biometric_service.dart';
 import '../services/csv_export_service.dart';
 import '../services/device_info_service.dart';
 import '../services/media_picker_service.dart';
 import '../services/storage_service.dart';
+import '../settings/app_settings.dart';
 
 final GetIt getIt = GetIt.instance;
 
@@ -47,6 +56,8 @@ Future<void> configureDependencies() async {
     ..registerLazySingleton(() => OwnerDao(getIt()))
     ..registerLazySingleton<OwnerStore>(() => getIt<OwnerDao>())
     ..registerLazySingleton(() => FeedbackDao(getIt()))
+    ..registerLazySingleton(() => TagDao(getIt()))
+    ..registerLazySingleton(() => ExportLogDao(getIt()))
     // Services
     ..registerLazySingleton(() => AuthService(getIt(), getIt()))
     ..registerLazySingleton(StorageService.new)
@@ -57,12 +68,21 @@ Future<void> configureDependencies() async {
     // Repositories
     ..registerLazySingleton(() => AuthRepository(getIt(), getIt()))
     ..registerLazySingleton(() => FeedbackRepository(getIt(), getIt(), getIt()))
-    ..registerLazySingleton(() => ExportRepository(getIt(), getIt(), getIt()))
+    ..registerLazySingleton(
+      () => ExportRepository(getIt(), getIt(), getIt(), getIt()),
+    )
+    ..registerLazySingleton(() => TagRepository(getIt()))
+    ..registerLazySingleton(() => SettingsRepository(getIt()))
     // Blocs
     ..registerFactory(() => AuthBloc(getIt()))
     ..registerFactory(() => ThemeCubit(getIt()))
     ..registerFactory(() => FeedbackFlowBloc(getIt(), getIt()))
-    ..registerFactory(() => ExportBloc(getIt(), getIt(), getIt()))
-    ..registerFactory(() => EntriesBloc(getIt(), getIt()))
-    ..registerFactory(() => EntryMediaCubit(getIt()));
+    ..registerFactory(() => ExportBloc(getIt(), getIt()))
+    ..registerFactory(() => EntriesBloc(getIt()))
+    ..registerFactory(() => EntryMediaCubit(getIt()))
+    ..registerFactory(() => ExportHistoryCubit(getIt()))
+    ..registerFactory(() => StatsCubit(getIt()))
+    ..registerFactory(() => TagsCubit(getIt()))
+    ..registerFactory(() => SettingsCubit(getIt()))
+    ..registerFactory(() => OwnerLockCubit(getIt()));
 }

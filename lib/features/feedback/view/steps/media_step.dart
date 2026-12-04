@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../app/theme/app_palette.dart';
+import '../../../../core/settings/haptics.dart';
 import '../../../../app/widgets/pill_action_button.dart';
 import '../../../../core/services/media_picker_service.dart';
 import '../../../auth/bloc/auth_bloc.dart';
@@ -79,7 +79,7 @@ class MediaStep extends StatelessWidget {
                           media: m,
                           onOpen: () => showMediaPreview(context, m),
                           onRemove: () {
-                            HapticFeedback.lightImpact();
+                            Haptics.lightImpact();
                             context.read<FeedbackFlowBloc>().add(
                               MediaRemoved(m),
                             );

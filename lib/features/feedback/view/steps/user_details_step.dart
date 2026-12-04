@@ -4,6 +4,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../app/theme/app_palette.dart';
+import '../../../../core/settings/haptics.dart';
 import '../../../../app/widgets/app_text_field.dart';
 import '../../../../app/widgets/pill_action_button.dart';
 import '../../../../app/widgets/shake.dart';
@@ -47,7 +48,7 @@ class _UserDetailsStepState extends State<UserDetailsStep> {
         ),
       );
     } else {
-      HapticFeedback.mediumImpact();
+      Haptics.mediumImpact();
       setState(() => _shakes++);
     }
   }

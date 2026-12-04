@@ -22,6 +22,13 @@ class AuthRepository {
 
   Future<void> signOut() => _authService.signOut();
 
+  /// Sets the name shown in the app and in exports. Empty clears it.
+  Future<DeviceOwner> rename(DeviceOwner owner, String nickname) async {
+    final value = nickname.trim().isEmpty ? null : nickname.trim();
+    await _ownerStore.setNickname(owner.uid, value);
+    return owner.withNickname(value);
+  }
+
   Future<DeviceOwner> _bindOwner(DeviceOwner user) async {
     final owner = await _ownerStore.getOwner();
     if (owner == null) {
@@ -32,7 +39,8 @@ class AuthRepository {
       await _authService.signOut();
       throw NotDeviceOwner(owner.maskedEmail);
     }
-    if (owner != user) await _ownerStore.saveOwner(user); // profile changed
-    return user;
+    // Google profile changed (name or photo): store it, keep the nickname.
+    if (!owner.sameProfile(user)) await _ownerStore.saveOwner(user);
+    return user.withNickname(owner.nickname);
   }
 }

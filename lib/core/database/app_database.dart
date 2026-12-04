@@ -1,6 +1,8 @@
 import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart';
 
+import '../../data/models/tag.dart';
+
 /// Opens the local SQLite database and owns the schema and migrations.
 class AppDatabase {
   AppDatabase._(this.db);
@@ -8,7 +10,7 @@ class AppDatabase {
   final Database db;
 
   static const fileName = 'remoteward_feedback.db';
-  static const schemaVersion = 1;
+  static const schemaVersion = 2;
 
   /// [factory] and [path] let tests use an in-memory FFI database.
   static Future<AppDatabase> open({
@@ -81,6 +83,54 @@ class AppDatabase {
             ..execute(
               'CREATE INDEX idx_media_entry ON media_attachment(entry_id)',
             );
+        case 2:
+          // Tags replace the single category. `category` stays and holds the
+          // tags joined with commas, so older readers still see something.
+          final now = DateTime.now().millisecondsSinceEpoch;
+          batch
+            ..execute('''
+              CREATE TABLE tag (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                name TEXT NOT NULL UNIQUE COLLATE NOCASE,
+                color INTEGER NOT NULL,
+                sort_order INTEGER NOT NULL,
+                created_at INTEGER NOT NULL
+              )''')
+            ..execute('''
+              CREATE TABLE entry_tag (
+                entry_id INTEGER NOT NULL
+                  REFERENCES feedback_entry(id) ON DELETE CASCADE,
+                tag TEXT NOT NULL COLLATE NOCASE,
+                position INTEGER NOT NULL DEFAULT 0,
+                PRIMARY KEY (entry_id, tag)
+              )''')
+            ..execute('CREATE INDEX idx_entry_tag_tag ON entry_tag(tag)')
+            ..execute(
+              'INSERT INTO entry_tag (entry_id, tag) '
+              'SELECT id, category FROM feedback_entry',
+            )
+            ..execute('''
+              CREATE TABLE export_log (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                file_name TEXT NOT NULL,
+                display_path TEXT NOT NULL,
+                local_path TEXT NOT NULL,
+                entry_count INTEGER NOT NULL,
+                filter_label TEXT NOT NULL,
+                created_at INTEGER NOT NULL
+              )''')
+            ..execute('ALTER TABLE owner ADD COLUMN nickname TEXT')
+            ..execute(
+              'CREATE INDEX idx_entry_name ON feedback_entry(user_name)',
+            );
+          for (final (i, name) in defaultTags.indexed) {
+            batch.insert('tag', {
+              'name': name,
+              'color': i,
+              'sort_order': i,
+              'created_at': now,
+            });
+          }
       }
     }
     await batch.commit(noResult: true);

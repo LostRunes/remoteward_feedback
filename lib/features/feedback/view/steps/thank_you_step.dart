@@ -1,18 +1,17 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../app/theme/app_palette.dart';
+import '../../../../core/settings/haptics.dart';
 import '../../../../app/widgets/confetti_burst.dart';
 import '../../../../app/widgets/success_lottie.dart';
+import '../../../settings/cubit/settings_cubit.dart';
 import '../../bloc/feedback_flow_bloc.dart';
 
 /// Lottie tick + confetti, then counts down and starts the next entry.
 class ThankYouStep extends StatefulWidget {
   const ThankYouStep({super.key});
-
-  static const countdown = Duration(seconds: 4);
 
   @override
   State<ThankYouStep> createState() => _ThankYouStepState();
@@ -20,9 +19,11 @@ class ThankYouStep extends StatefulWidget {
 
 class _ThankYouStepState extends State<ThankYouStep>
     with SingleTickerProviderStateMixin {
+  // From Settings; fixed for this screen once shown.
+  late final int _seconds = context.read<SettingsCubit>().state.thankYouSeconds;
   late final AnimationController _timer = AnimationController(
     vsync: this,
-    duration: ThankYouStep.countdown,
+    duration: Duration(seconds: _seconds),
   );
   late final String _firstName = context
       .read<FeedbackFlowBloc>()
@@ -34,7 +35,7 @@ class _ThankYouStepState extends State<ThankYouStep>
   @override
   void initState() {
     super.initState();
-    HapticFeedback.heavyImpact();
+    Haptics.heavyImpact();
     _timer
       ..addStatusListener((s) {
         if (s == AnimationStatus.completed) _next();
@@ -89,10 +90,10 @@ class _ThankYouStepState extends State<ThankYouStep>
               AnimatedBuilder(
                 animation: _timer,
                 builder: (context, _) {
-                  final left =
-                      (ThankYouStep.countdown.inSeconds * (1 - _timer.value))
-                          .ceil()
-                          .clamp(1, ThankYouStep.countdown.inSeconds);
+                  final left = (_seconds * (1 - _timer.value)).ceil().clamp(
+                    1,
+                    _seconds,
+                  );
                   return Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
