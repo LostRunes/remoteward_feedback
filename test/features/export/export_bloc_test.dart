@@ -37,10 +37,9 @@ void main() {
   ExportBloc build() => ExportBloc(feedback, export, biometric);
 
   blocTest<ExportBloc, ExportState>(
-    'loads the entry count and recent entries',
+    'loads the entry count',
     setUp: () {
       when(() => feedback.count()).thenAnswer((_) async => 3);
-      when(() => feedback.recent()).thenAnswer((_) async => []);
     },
     build: build,
     act: (b) => b.add(const ExportOverviewRequested()),
@@ -101,5 +100,22 @@ void main() {
         message: 'There is no feedback to export yet.',
       ),
     ],
+  );
+
+  blocTest<ExportBloc, ExportState>(
+    'skips the fingerprint prompt when already verified',
+    setUp: () =>
+        when(() => export.exportAll(owner)).thenAnswer((_) async => result),
+    build: build,
+    act: (b) => b.add(const ExportRequested(owner, alreadyVerified: true)),
+    expect: () => [
+      const ExportState(status: ExportStatus.exporting),
+      const ExportState(
+        status: ExportStatus.success,
+        result: result,
+        entryCount: 3,
+      ),
+    ],
+    verify: (_) => verifyNever(() => biometric.confirmOwner(any())),
   );
 }

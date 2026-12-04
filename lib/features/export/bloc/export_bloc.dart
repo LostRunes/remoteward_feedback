@@ -5,7 +5,6 @@ import '../../../core/error/failures.dart';
 import '../../../core/logging/log.dart';
 import '../../../core/services/biometric_service.dart';
 import '../../../data/models/device_owner.dart';
-import '../../../data/models/feedback_models.dart';
 import '../../../data/repositories/export_repository.dart';
 import '../../../data/repositories/feedback_repository.dart';
 
@@ -18,25 +17,29 @@ sealed class ExportEvent extends Equatable {
   List<Object?> get props => [];
 }
 
-/// Load the entry count and the latest entries for the owner menu.
+/// Load the entry count for the owner menu. Entries themselves are only
+/// shown on the biometric-locked entries screen.
 final class ExportOverviewRequested extends ExportEvent {
   const ExportOverviewRequested();
 }
 
 final class ExportRequested extends ExportEvent {
-  const ExportRequested(this.owner);
+  const ExportRequested(this.owner, {this.alreadyVerified = false});
 
   final DeviceOwner owner;
 
+  /// True when the owner was just verified (the unlocked entries screen),
+  /// so the fingerprint prompt is not shown twice.
+  final bool alreadyVerified;
+
   @override
-  List<Object?> get props => [owner];
+  List<Object?> get props => [owner, alreadyVerified];
 }
 
 class ExportState extends Equatable {
   const ExportState({
     this.status = ExportStatus.idle,
     this.entryCount,
-    this.recent = const [],
     this.result,
     this.message,
   });
@@ -45,7 +48,6 @@ class ExportState extends Equatable {
 
   /// Null until loaded.
   final int? entryCount;
-  final List<FeedbackEntry> recent;
   final ExportResult? result;
   final String? message;
 
@@ -55,19 +57,17 @@ class ExportState extends Equatable {
   ExportState copyWith({
     ExportStatus? status,
     int? entryCount,
-    List<FeedbackEntry>? recent,
     ExportResult? result,
     String? message,
   }) => ExportState(
     status: status ?? this.status,
     entryCount: entryCount ?? this.entryCount,
-    recent: recent ?? this.recent,
     result: result ?? this.result,
     message: message,
   );
 
   @override
-  List<Object?> get props => [status, entryCount, recent, result, message];
+  List<Object?> get props => [status, entryCount, result, message];
 }
 
 /// Biometric check, then CSV export to Downloads.
@@ -88,8 +88,7 @@ class ExportBloc extends Bloc<ExportEvent, ExportState> {
   ) async {
     try {
       final count = await _feedback.count();
-      final recent = await _feedback.recent();
-      emit(state.copyWith(entryCount: count, recent: recent));
+      emit(state.copyWith(entryCount: count));
     } catch (err, st) {
       log.e('Loading entries failed', error: err, stackTrace: st);
       emit(state.copyWith(entryCount: 0));
@@ -98,9 +97,13 @@ class ExportBloc extends Bloc<ExportEvent, ExportState> {
 
   Future<void> _onExport(ExportRequested e, Emitter<ExportState> emit) async {
     if (state.busy) return;
-    emit(state.copyWith(status: ExportStatus.authenticating));
     try {
-      await _biometric.confirmOwner('Confirm it’s you to export all feedback');
+      if (!e.alreadyVerified) {
+        emit(state.copyWith(status: ExportStatus.authenticating));
+        await _biometric.confirmOwner(
+          'Confirm it’s you to export all feedback',
+        );
+      }
       emit(state.copyWith(status: ExportStatus.exporting));
       final result = await _export.exportAll(e.owner);
       emit(

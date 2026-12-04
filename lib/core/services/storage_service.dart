@@ -85,6 +85,26 @@ class StorageService {
     );
   }
 
+  /// A file path the app can read for a saved file, or null if it is gone
+  /// (deleted, or created by an earlier install of the app).
+  Future<String?> readablePath({
+    required String uri,
+    required String displayPath,
+  }) async {
+    if (!Platform.isAndroid) {
+      return await File(uri).exists() ? uri : null;
+    }
+    await _ensureInitialised();
+    try {
+      final path = await MediaStore().getFilePathFromUri(uriString: uri);
+      if (path != null && await File(path).exists()) return path;
+    } catch (e) {
+      log.w('Could not resolve $uri: $e');
+    }
+    final guess = '/storage/emulated/0/$displayPath';
+    return await File(guess).exists() ? guess : null;
+  }
+
   /// Writes [contents] to Downloads/RemoteWardFeedback/[fileName] and keeps a
   /// private copy for sharing. Returns the saved file and the private path.
   Future<(SavedFile, String)> saveText({

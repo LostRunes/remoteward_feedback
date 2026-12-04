@@ -6,6 +6,7 @@ import '../../core/error/failures.dart';
 import '../../core/logging/log.dart';
 import '../../core/services/device_info_service.dart';
 import '../../core/services/storage_service.dart';
+import '../../core/utils/fuzzy_search.dart';
 import '../models/feedback_models.dart';
 
 /// The user's answers from the three form steps.
@@ -90,8 +91,58 @@ class FeedbackRepository {
 
   Future<int> count() => _dao.countEntries();
 
-  Future<List<FeedbackEntry>> recent({int limit = 5}) =>
-      _dao.entries(limit: limit);
-
   Future<List<FeedbackEntry>> all() => _dao.entries();
+
+  /// One page of entries for the entries screen.
+  ///
+  /// Without a [query] this pages straight from SQLite, newest first. With a
+  /// query, the entries in [category] are ranked by [FuzzySearch] (typos,
+  /// prefixes, letters in order) and paged in memory. That is quick for the
+  /// thousands of entries one phone collects; an FTS5 index would be the
+  /// next step for much larger data sets.
+  Future<EntriesPage> search({
+    String query = '',
+    String? category,
+    int offset = 0,
+    int limit = 20,
+  }) async {
+    if (query.trim().isEmpty) {
+      final items = await _dao.entries(
+        limit: limit,
+        offset: offset,
+        category: category,
+      );
+      final total = await _dao.countEntries(category: category);
+      return EntriesPage(items: items, total: total);
+    }
+    final ranked = FuzzySearch.rank(
+      query,
+      await _dao.entries(category: category),
+      searchFields,
+    );
+    return EntriesPage(
+      items: ranked.skip(offset).take(limit).toList(),
+      total: ranked.length,
+    );
+  }
+
+  /// What a search looks at, and how much each field counts.
+  static List<SearchField> searchFields(FeedbackEntry e) => [
+    SearchField(e.title, weight: 3),
+    SearchField(e.userName, weight: 2.5),
+    SearchField(e.category, weight: 2),
+    SearchField(e.userEmail, weight: 1.5),
+    SearchField(e.userPhone, weight: 1.5),
+    SearchField(e.description),
+    SearchField('${e.device.model} ${e.device.osVersion}', weight: 0.5),
+  ];
+}
+
+class EntriesPage {
+  const EntriesPage({required this.items, required this.total});
+
+  final List<FeedbackEntry> items;
+
+  /// Matches across all pages.
+  final int total;
 }

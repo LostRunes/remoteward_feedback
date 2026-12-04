@@ -1,22 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:intl/intl.dart';
-import 'package:share_plus/share_plus.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../../app/router.dart';
 import '../../../app/theme/app_palette.dart';
 import '../../../app/widgets/owner_avatar.dart';
 import '../../../app/widgets/pill_action_button.dart';
-import '../../../app/widgets/success_lottie.dart';
 import '../../../app/widgets/theme_picker_sheet.dart';
 import '../../../core/di/injection.dart';
 import '../../../data/models/device_owner.dart';
-import '../../../data/models/feedback_models.dart';
 import '../../auth/bloc/auth_bloc.dart';
 import '../bloc/export_bloc.dart';
+import 'widgets/export_done_card.dart';
 
-/// Owner menu: entry count, biometric CSV export, recent entries, theme and
-/// sign out.
+/// Owner menu: entry count, the way into the (biometric-locked) entries
+/// screen, biometric CSV export, theme and sign out. It shows no user data
+/// itself, because anyone holding the phone can open it.
 Future<void> showOwnerSheet(BuildContext context, DeviceOwner owner) =>
     showModalBottomSheet<void>(
       context: context,
@@ -84,11 +84,20 @@ class _OwnerSheet extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 20),
-              _StatCard(count: state.entryCount)
+              _StatCard(
+                    count: state.entryCount,
+                    onOpen: () => _openEntries(context),
+                  )
                   .animate()
                   .fadeIn(duration: 350.ms)
                   .slideY(begin: 0.2, curve: Curves.easeOutCubic),
               const SizedBox(height: 16),
+              PillActionButton(
+                label: 'View entries',
+                icon: Icons.view_agenda_outlined,
+                onPressed: () => _openEntries(context),
+              ).animate().fadeIn(delay: 80.ms),
+              const SizedBox(height: 12),
               PillActionButton(
                 label: switch (state.status) {
                   ExportStatus.authenticating => 'Confirm it’s you…',
@@ -116,7 +125,7 @@ class _OwnerSheet extends StatelessWidget {
                     state.status == ExportStatus.success && state.result != null
                     ? Padding(
                         padding: const EdgeInsets.only(top: 16),
-                        child: _ExportDoneCard(
+                        child: ExportDoneCard(
                           path: state.result!.displayPath,
                           count: state.result!.count,
                           localPath: state.result!.localPath,
@@ -124,26 +133,6 @@ class _OwnerSheet extends StatelessWidget {
                       )
                     : const SizedBox(width: double.infinity),
               ),
-              const SizedBox(height: 28),
-              Text(
-                'Latest entries',
-                style: text.titleMedium?.copyWith(fontWeight: FontWeight.w800),
-              ),
-              const SizedBox(height: 10),
-              if (state.entryCount == 0)
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  child: Text(
-                    'No feedback yet. Entries appear here after the first '
-                    'submission.',
-                    style: TextStyle(color: p.muted),
-                  ),
-                ),
-              for (final (i, e) in state.recent.indexed)
-                _EntryTile(entry: e)
-                    .animate(delay: (60 * i).ms)
-                    .fadeIn(duration: 300.ms)
-                    .slideX(begin: 0.1, curve: Curves.easeOutCubic),
               const SizedBox(height: 24),
               Row(
                 children: [
@@ -169,6 +158,12 @@ class _OwnerSheet extends StatelessWidget {
         );
       },
     );
+  }
+
+  void _openEntries(BuildContext context) {
+    final router = GoRouter.of(context);
+    Navigator.pop(context);
+    router.push(Routes.entries);
   }
 
   Future<void> _confirmSignOut(BuildContext context) async {
@@ -232,15 +227,20 @@ class _OwnerBadge extends StatelessWidget {
 }
 
 class _StatCard extends StatelessWidget {
-  const _StatCard({required this.count});
+  const _StatCard({required this.count, required this.onOpen});
 
   final int? count;
+  final VoidCallback onOpen;
 
   @override
   Widget build(BuildContext context) {
     final p = AppPalette.of(context);
     final color = p.highlights.first;
     final fg = AppPalette.onColor(color);
+    return GestureDetector(onTap: onOpen, child: _card(p, color, fg));
+  }
+
+  Widget _card(AppPalette p, Color color, Color fg) {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
@@ -283,153 +283,6 @@ class _StatCard extends StatelessWidget {
           Icon(Icons.insights_rounded, color: fg, size: 32)
               .animate(onPlay: (c) => c.repeat(reverse: true))
               .moveY(begin: 2, end: -4, duration: 1200.ms),
-        ],
-      ),
-    );
-  }
-}
-
-class _ExportDoneCard extends StatelessWidget {
-  const _ExportDoneCard({
-    required this.path,
-    required this.count,
-    required this.localPath,
-  });
-
-  final String path;
-  final int count;
-  final String localPath;
-
-  @override
-  Widget build(BuildContext context) {
-    final p = AppPalette.of(context);
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: p.cardAlt,
-        borderRadius: BorderRadius.circular(p.radius),
-        border: p.outlineWidth > 0
-            ? Border.all(color: p.outline, width: p.outlineWidth)
-            : null,
-      ),
-      child: Column(
-        children: [
-          Row(
-            children: [
-              const SuccessLottie(size: 64),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Exported $count ${count == 1 ? 'entry' : 'entries'}',
-                      style: const TextStyle(
-                        fontWeight: FontWeight.w800,
-                        fontSize: 16,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    SelectableText(path, style: TextStyle(color: p.muted)),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          OutlinedButton.icon(
-            style: OutlinedButton.styleFrom(
-              minimumSize: const Size.fromHeight(46),
-            ),
-            onPressed: () => SharePlus.instance.share(
-              ShareParams(
-                files: [XFile(localPath, mimeType: 'text/csv')],
-                subject: 'RemoteWard feedback export',
-              ),
-            ),
-            icon: const Icon(Icons.ios_share_rounded),
-            label: const Text('Share or open'),
-          ),
-        ],
-      ),
-    ).animate().fadeIn(duration: 300.ms).scaleXY(begin: 0.95);
-  }
-}
-
-class _EntryTile extends StatelessWidget {
-  const _EntryTile({required this.entry});
-
-  final FeedbackEntry entry;
-
-  static final _date = DateFormat('d MMM, HH:mm');
-
-  @override
-  Widget build(BuildContext context) {
-    final p = AppPalette.of(context);
-    return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: p.card,
-        borderRadius: BorderRadius.circular(p.radius * 0.7),
-        border: p.outlineWidth > 0
-            ? Border.all(color: p.outline, width: 1.5)
-            : null,
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  entry.title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: AppPalette.onColor(p.card),
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  '${entry.userName} · ${_date.format(entry.createdAt)}',
-                  style: TextStyle(
-                    color: AppPalette.onColor(p.card).withValues(alpha: 0.7),
-                    fontSize: 12,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 8),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-            decoration: ShapeDecoration(
-              color: p.accent,
-              shape: const StadiumBorder(),
-            ),
-            child: Text(
-              entry.category,
-              style: TextStyle(
-                color: p.onAccent,
-                fontSize: 11,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ),
-          if (entry.media.isNotEmpty) ...[
-            const SizedBox(width: 6),
-            Icon(
-              Icons.attach_file_rounded,
-              size: 18,
-              color: AppPalette.onColor(p.card),
-            ),
-            Text(
-              '${entry.media.length}',
-              style: TextStyle(color: AppPalette.onColor(p.card)),
-            ),
-          ],
         ],
       ),
     );

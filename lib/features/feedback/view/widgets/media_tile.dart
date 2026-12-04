@@ -40,7 +40,7 @@ class MediaTile extends StatelessWidget {
                       errorBuilder: (_, _, _) =>
                           Icon(Icons.broken_image_outlined, color: p.muted),
                     )
-                  : _VideoThumb(path: media.path),
+                  : VideoThumb(path: media.path),
             ),
           ),
         ),
@@ -116,16 +116,16 @@ class _Badge extends StatelessWidget {
 }
 
 /// First frame of a video, muted and paused.
-class _VideoThumb extends StatefulWidget {
-  const _VideoThumb({required this.path});
+class VideoThumb extends StatefulWidget {
+  const VideoThumb({super.key, required this.path});
 
   final String path;
 
   @override
-  State<_VideoThumb> createState() => _VideoThumbState();
+  State<VideoThumb> createState() => _VideoThumbState();
 }
 
-class _VideoThumbState extends State<_VideoThumb> {
+class _VideoThumbState extends State<VideoThumb> {
   late final VideoPlayerController _controller = VideoPlayerController.file(
     File(widget.path),
   );

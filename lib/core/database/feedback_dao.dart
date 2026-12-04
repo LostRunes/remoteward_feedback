@@ -41,17 +41,29 @@ class FeedbackDao {
     });
   }
 
-  Future<int> countEntries() async {
-    final rows = await _db.rawQuery('SELECT COUNT(*) AS n FROM feedback_entry');
+  /// Number of entries, optionally only those in [category].
+  Future<int> countEntries({String? category}) async {
+    final rows = await _db.rawQuery(
+      'SELECT COUNT(*) AS n FROM feedback_entry'
+      '${category == null ? '' : ' WHERE category = ?'}',
+      [?category],
+    );
     return rows.first['n']! as int;
   }
 
   /// Entries, newest first, with their media. [limit] null means all.
-  Future<List<FeedbackEntry>> entries({int? limit}) async {
+  Future<List<FeedbackEntry>> entries({
+    int? limit,
+    int offset = 0,
+    String? category,
+  }) async {
     final rows = await _db.query(
       'feedback_entry',
+      where: category == null ? null : 'category = ?',
+      whereArgs: [?category],
       orderBy: 'created_at DESC, id DESC',
       limit: limit,
+      offset: offset == 0 ? null : offset,
     );
     if (rows.isEmpty) return const [];
 

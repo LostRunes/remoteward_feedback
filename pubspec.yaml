@@ -1,4 +1,4 @@
-﻿name: remoteward_feedback
+name: remoteward_feedback
 description: "Collects bug reports on a device owner's phone and exports them to CSV."
 publish_to: 'none'
 version: 0.1.0
@@ -34,6 +34,7 @@ dependencies:
   sqflite: ^2.4.2+1
   path: ^1.9.1
   animations: ^2.2.0
+  bloc_concurrency: ^0.3.1
 
 dev_dependencies:
   flutter_test:

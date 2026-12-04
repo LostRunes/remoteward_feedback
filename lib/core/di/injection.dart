@@ -12,6 +12,8 @@ import '../../data/repositories/export_repository.dart';
 import '../../data/repositories/feedback_repository.dart';
 import '../../data/repositories/owner_store.dart';
 import '../../features/auth/bloc/auth_bloc.dart';
+import '../../features/entries/bloc/entries_bloc.dart';
+import '../../features/entries/bloc/entry_media_cubit.dart';
 import '../../features/export/bloc/export_bloc.dart';
 import '../../features/feedback/bloc/feedback_flow_bloc.dart';
 import '../database/app_database.dart';
@@ -60,5 +62,7 @@ Future<void> configureDependencies() async {
     ..registerFactory(() => AuthBloc(getIt()))
     ..registerFactory(() => ThemeCubit(getIt()))
     ..registerFactory(() => FeedbackFlowBloc(getIt(), getIt()))
-    ..registerFactory(() => ExportBloc(getIt(), getIt(), getIt()));
+    ..registerFactory(() => ExportBloc(getIt(), getIt(), getIt()))
+    ..registerFactory(() => EntriesBloc(getIt(), getIt()))
+    ..registerFactory(() => EntryMediaCubit(getIt()));
 }
