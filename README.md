@@ -11,7 +11,11 @@ A Flutter app for collecting bug reports on a device owner's phone. The owner si
 5. **Media**: photos, screenshots and videos from the camera or gallery (up to 5 files, 50 MB each), with thumbnails and full-screen preview.
 6. **Thank you**: Lottie tick and confetti, then back to User details for the next person after a short countdown.
 
-From the owner's avatar: entry count, the latest entries, **Export all to CSV** (biometric check first), theme switch and sign out.
+From the owner's avatar: entry count, **View entries**, **Export all to CSV** (biometric check first), theme switch and sign out. The menu itself shows no user data, because anyone holding the phone can open it.
+
+**Entries screen** (unlocked with fingerprint, face or PIN): every saved entry grouped by day, category filters, infinite scroll, and **fuzzy search** across title, name, category, email, phone, description and device. Search tolerates typos ("pryia" finds Priya), prefixes and letters in order ("crsh" finds Crash), ranks title and name matches highest, and highlights matches. Phone numbers match exactly, with or without +91. Each entry opens into a detail view with contact details (tap to copy), the description, attachments (tap to preview) and the device. CSV export is available from this screen too.
+
+Search runs in Dart (`core/utils/fuzzy_search.dart`) over the entries in the current category. That's quick for the few thousand entries one phone collects; SQLite FTS5 would be the next step for much larger data.
 
 Three themes, saved on the device: **Calm Teal** (default), **Bold Pop** and **Ink**.
 
